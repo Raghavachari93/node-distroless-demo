@@ -1,0 +1,17 @@
+FROM node:18 AS builder
+WORKDIR /app
+
+COPY package.json .
+RUN npm install --only=production
+
+COPY . .
+
+#_______RUN STAGE
+
+FROM gcr.io/distroless/nodejs18-debian11
+
+WORKDIR /app
+COPY --from=builder /app /app
+
+EXPOSE 3000
+CMD ["app.js"]
